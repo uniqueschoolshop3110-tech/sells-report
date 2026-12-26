@@ -314,8 +314,8 @@
         </div>
 
         <div class="sm:col-span-2">
-          <label for="input-closingNote" class="block text-xs font-semibold text-slate-700 mb-1">Custom Closing Note (Page 6)</label>
-          <textarea id="input-closingNote" rows="2" oninput="syncFromInputs()" placeholder="Warm message thanking the school for the partnership..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy resize-none"></textarea>
+          <label for="input-closingNote" class="block text-xs font-semibold text-slate-700 mb-1">Custom Closing Note (Page 5)</label>
+          <textarea id="input-closingNote" rows="2" oninput="onClosingNoteInput()" placeholder="Warm message thanking the school for the partnership..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy resize-none"></textarea>
         </div>
       </div>
     </section>
@@ -345,17 +345,16 @@
         <div class="flex flex-col lg:flex-row gap-4 items-start">
           <div class="flex-1 w-full">
             <div class="flex items-center justify-between mb-1.5">
-          <!-- KPI 2: No. of Customers Visit -->
-          <div class="border border-slate-200 border-t-4 border-t-gold rounded-md p-6 bg-slate-50/70">
-            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">No. of Customers Visit</p>
-            <p id="rpt-kpi-units" class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-3">1,120 Customers</p>
-            <p class="text-xs text-slate-500 mt-3">Total Student &amp; Parent Visits</p>
-          </div>
+              <label for="csv-textarea" class="text-xs font-bold text-navy uppercase tracking-wider">Paste CSV Rows (Month, Sells, Dues, Activity)</label>
+              <button type="button" onclick="downloadSampleCsv()" class="text-[11px] font-semibold text-navy underline hover:text-gold transition cursor-pointer">
+                Download Sample .CSV
+              </button>
+            </div>
             <textarea
               id="csv-textarea"
               rows="5"
-              placeholder="April,142000,0,New Session Admission Rush&#10;May,68000,0,Summer Restock&#10;..."
-              class="w-full p-2.5 text-xs font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20"
+              placeholder="April,142000,0,New Session Admission Rush&#10;May,68000,0,Summer Restock"
+              class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy"
             ></textarea>
           </div>
           <div class="flex flex-col gap-2 w-full lg:w-64 shrink-0">
@@ -370,11 +369,10 @@
             <button
               type="button"
               onclick="parseCsvText()"
-              class="w-full mt-1 bg-navy hover:bg-navy-light text-white text-xs font-semibold py-2 rounded-lg shadow transition cursor-pointer"
+              class="w-full py-2 px-3 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold transition cursor-pointer"
             >
-              Apply CSV Data to Table
+              Import CSV Data
             </button>
-            <p class="text-[11px] text-slate-500">Header rows (like "Month,Sells...") are skipped automatically.</p>
           </div>
         </div>
       </div>
@@ -544,11 +542,11 @@
             </div>
           </div>
 
-          <!-- KPI 2: Total Units Sold -->
+          <!-- KPI 2: No. of Customers Visit -->
           <div class="border border-slate-200 border-t-4 border-t-gold rounded-md p-6 bg-slate-50/70">
-            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">Total Units / Sets Sold</p>
-            <p id="rpt-kpi-units" class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-3">1,120 Units</p>
-            <p class="text-xs text-slate-500 mt-3">Regular Wear, Winter Blazers &amp; Accessories</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 font-semibold">No. of Customers Visit</p>
+            <p id="rpt-kpi-units" class="font-serif text-3xl sm:text-4xl font-bold text-navy mt-3">1,120 Customers</p>
+            <p class="text-xs text-slate-500 mt-3">Total Student &amp; Parent Visits</p>
           </div>
 
           <!-- KPI 3: Peak Season Month -->
@@ -887,6 +885,18 @@
     let state = getSampleData();
     let monthlySalesChartInstance = null;
     let currentMode = 'editor';
+    let isClosingNoteCustom = false;
+
+    // Build the default personalized closing note for a school
+    function buildDefaultClosingNote(schoolName, city) {
+      const fullSchoolLabel = city ? `${schoolName}, ${city}` : schoolName;
+      return `We sincerely value our continued partnership with ${fullSchoolLabel}. Our team is fully prepared with upgraded seasonal stock and smoother counter service for the upcoming academic session.`;
+    }
+
+    function onClosingNoteInput() {
+      isClosingNoteCustom = true;
+      syncFromInputs();
+    }
 
     // Format number to Indian Rupees
     function formatINR(num) {
@@ -1038,43 +1048,115 @@
       state.prevRevenue = Math.max(0, Number(document.getElementById('input-prevRevenue').value) || 0);
       state.totalUnits = Math.max(0, Number(document.getElementById('input-totalUnits').value) || 0);
       state.phone = document.getElementById('input-phone').value.trim() || '+91 98XXX XXXXX';
-      state.closingNote = document.getElementById('input-closingNote').value.trim();
+
+      const closingNoteEl = document.getElementById('input-closingNote');
+      if (!isClosingNoteCustom) {
+        const autoNote = buildDefaultClosingNote(state.schoolName, state.city);
+        closingNoteEl.value = autoNote;
+        state.closingNote = autoNote;
+      } else {
+        state.closingNote = closingNoteEl.value.trim();
+      }
     }
 
+    // Calculate summary totals, peak month, monthly average, and YoY growth
     function computeTotals() {
       let totalRevenue = 0;
       let totalDues = 0;
-      let peakMonth = state.months[0];
+      let peakMonth = state.months[0] || { name: 'April', revenue: 0 };
 
       state.months.forEach((m) => {
-        totalRevenue += Number(m.revenue) || 0;
-        totalDues += Number(m.dues) || 0;
-        if ((Number(m.revenue) || 0) > (Number(peakMonth.revenue) || 0)) {
+        const rev = Number(m.revenue) || 0;
+        const dues = Number(m.dues) || 0;
+        totalRevenue += rev;
+        totalDues += dues;
+        if (rev > (Number(peakMonth.revenue) || 0)) {
           peakMonth = m;
         }
       });
 
-      const monthlyAvg = Math.round(totalRevenue / Math.max(1, state.months.length));
+      const monthlyAvg = state.months.length ? Math.round(totalRevenue / state.months.length) : 0;
       const peakShare = totalRevenue > 0 ? ((peakMonth.revenue / totalRevenue) * 100).toFixed(1) : '0.0';
+      const yoyPct = state.prevRevenue > 0
+        ? (((totalRevenue - state.prevRevenue) / state.prevRevenue) * 100).toFixed(1)
+        : null;
 
-      let yoyPct = null;
-      if (state.prevRevenue > 0) {
-        yoyPct = (((totalRevenue - state.prevRevenue) / state.prevRevenue) * 100).toFixed(1);
-      }
-
-      return { totalRevenue, totalDues, monthlyAvg, peakMonth, peakShare, yoyPct };
+      return { totalRevenue, totalDues, peakMonth, peakShare, monthlyAvg, yoyPct };
     }
 
+    // Update the auto-calculated totals bar in the Data Editor
     function updateEditorTotals() {
       const t = computeTotals();
-      document.getElementById('editor-total-revenue').textContent = formatINR(t.totalRevenue);
-      document.getElementById('editor-total-dues').textContent = formatINR(t.totalDues);
-      document.getElementById('editor-peak-month').textContent = `${t.peakMonth.name} (${formatINR(t.peakMonth.revenue)})`;
+      const revEl = document.getElementById('editor-total-revenue');
+      const duesEl = document.getElementById('editor-total-dues');
+      const peakEl = document.getElementById('editor-peak-month');
+
+      if (revEl) revEl.textContent = formatINR(t.totalRevenue);
+      if (duesEl) {
+        duesEl.textContent = formatINR(t.totalDues);
+        duesEl.className = `text-lg sm:text-xl font-bold ${t.totalDues > 0 ? 'text-amber-700' : 'text-emerald-700'}`;
+      }
+      if (peakEl) {
+        peakEl.textContent = `${t.peakMonth.name} (${formatINR(t.peakMonth.revenue)})`;
+      }
     }
 
-    // CSV Import Helpers (4-column format: Month, Revenue, Dues, Activity)
+    // Toggle visibility of the CSV Paste / Upload box
     function toggleCsvBox() {
-      document.getElementById('csv-import-box').classList.toggle('hidden');
+      const box = document.getElementById('csv-import-box');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    // Parse CSV lines (Month, Sells, Dues, Activity) and update state
+    function applyCsvString(csvText) {
+      const lines = csvText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
+
+      if (!lines.length) {
+        showToast('No CSV data found to import.', 'warning');
+        return;
+      }
+
+      let importedCount = 0;
+      lines.forEach((line) => {
+        // Skip header row if present
+        if (/^month\s*,/i.test(line)) return;
+
+        // Parse simple CSV respecting quoted fields
+        const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+        const cleaned = cols.map((c) => c.trim().replace(/^"|"$/g, ''));
+        if (cleaned.length < 2) return;
+
+        const monthName = cleaned[0];
+        const revenue = Math.max(0, Number(cleaned[1].replace(/[^\d.-]/g, '')) || 0);
+        const dues = cleaned[2] ? Math.max(0, Number(cleaned[2].replace(/[^\d.-]/g, '')) || 0) : 0;
+        const activity = cleaned[3] || '';
+
+        const matchIdx = state.months.findIndex(
+          (m) => m.name.toLowerCase().startsWith(monthName.toLowerCase().slice(0, 3))
+        );
+        if (matchIdx !== -1) {
+          state.months[matchIdx].revenue = revenue;
+          state.months[matchIdx].dues = dues;
+          if (activity) state.months[matchIdx].activity = activity;
+          importedCount++;
+        }
+      });
+
+      if (importedCount > 0) {
+        renderEditorMonthsTable();
+        updateEditorTotals();
+        showToast(`Imported ${importedCount} month(s) from CSV!`);
+      } else {
+        showToast('Could not match month names in CSV. Use format: April,142000,0,Note', 'warning');
+      }
+    }
+
+    function parseCsvText() {
+      const text = document.getElementById('csv-textarea').value;
+      applyCsvString(text);
     }
 
     function handleCsvFileUpload(event) {
@@ -1082,49 +1164,11 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (e) => {
-        document.getElementById('csv-textarea').value = e.target.result;
-        parseCsvText();
+        const content = e.target.result;
+        document.getElementById('csv-textarea').value = content;
+        applyCsvString(content);
       };
       reader.readAsText(file);
-    }
-
-    function parseCsvText() {
-      const raw = document.getElementById('csv-textarea').value.trim();
-      if (!raw) {
-        showToast('Please paste CSV lines or upload a .csv file first.', 'warning');
-        return;
-      }
-
-      const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      let updated = 0;
-
-      lines.forEach((line) => {
-        const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-        if (cols.length < 2) return;
-        // Skip header row
-        if (isNaN(Number(cols[1].replace(/[₹,\s]/g, '')))) return;
-        if (updated >= 12) return;
-
-        const revenue = Math.max(0, Number(cols[1].replace(/[₹,\s]/g, '')) || 0);
-        const dues = cols[2] !== undefined && cols[2] !== ''
-          ? Math.max(0, Number(cols[2].replace(/[₹,\s]/g, '')) || 0)
-          : 0;
-        const activity = cols[3] !== undefined ? cols[3] : state.months[updated].activity;
-
-        if (cols[0]) state.months[updated].name = cols[0];
-        state.months[updated].revenue = revenue;
-        state.months[updated].dues = dues;
-        state.months[updated].activity = activity;
-        updated++;
-      });
-
-      if (updated > 0) {
-        renderEditorMonthsTable();
-        updateEditorTotals();
-        showToast(`Imported ${updated} months from CSV!`);
-      } else {
-        showToast('No valid data rows found. Format: Month,Sells,Dues,Activity', 'error');
-      }
     }
 
     function downloadSampleCsv() {
@@ -1152,6 +1196,7 @@
 
     function loadSampleData() {
       state = getSampleData();
+      isClosingNoteCustom = false;
       populateEditor();
       renderReport();
       if (currentMode === 'preview') renderCharts();

@@ -310,7 +310,7 @@
 
         <div>
           <label for="input-phone" class="block text-xs font-semibold text-slate-700 mb-1">Contact Phone Number</label>
-          <input id="input-phone" type="text" oninput="syncFromInputs()" placeholder="e.g., +91 98XXX XXXXX" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
+          <input id="input-phone" type="text" oninput="syncFromInputs()" placeholder="e.g., +91 9308761906" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-navy/20 focus:border-navy" />
         </div>
 
         <div class="sm:col-span-2">
@@ -807,7 +807,7 @@
           <div class="text-center sm:text-left">
             <p class="text-xs font-bold text-navy uppercase tracking-wider">Scan for Catalog / Website</p>
             <p class="text-xs text-slate-500 mt-1 max-w-[210px]">Quick access to our digital uniform brochure, sizing guide &amp; school order desk.</p>
-            <p id="rpt-p5-phone" class="text-sm font-bold text-navy mt-2">+91 98XXX XXXXX</p>
+            <p id="rpt-p5-phone" class="text-sm font-bold text-navy mt-2">+91 9308761906</p>
           </div>
         </div>
       </div>
@@ -863,7 +863,7 @@
         session: 'April 2025 – March 2026',
         prevRevenue: 409000,
         totalUnits: 1120,
-        phone: '+91 98XXX XXXXX',
+        phone: '+91 9308761906',
         closingNote: "We sincerely value our continued partnership with St. Xavier's Public School, Buxar. Our team is fully prepared with upgraded seasonal stock and smoother counter service for the upcoming academic session.",
         months: [
           { name: 'April',     revenue: 142000, dues: 0,     activity: 'New Session Admission Rush' },
@@ -1047,7 +1047,7 @@
       state.session = document.getElementById('input-session').value.trim() || 'April 2025 – March 2026';
       state.prevRevenue = Math.max(0, Number(document.getElementById('input-prevRevenue').value) || 0);
       state.totalUnits = Math.max(0, Number(document.getElementById('input-totalUnits').value) || 0);
-      state.phone = document.getElementById('input-phone').value.trim() || '+91 98XXX XXXXX';
+      state.phone = document.getElementById('input-phone').value.trim() || '+91 9308761906';
 
       const closingNoteEl = document.getElementById('input-closingNote');
       if (!isClosingNoteCustom) {
